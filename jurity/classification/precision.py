@@ -39,9 +39,4 @@ class Precision:
         -------
         Precision score.
         """
-
-        # Check input
-        check_binary_values(actual)
-        check_binary_values(predicted)
-
-        return precision_score(actual, predicted, pos_label=1, average="binary", sample_weight=sample_weight)
+        pass

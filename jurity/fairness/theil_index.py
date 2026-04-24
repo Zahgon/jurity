@@ -42,6 +42,4 @@ class TheilIndex(_BaseBinaryFairness):
         ----------
         Theil Index of the classifier.
         """
-        from jurity.fairness import BinaryFairnessMetrics
-        metric = BinaryFairnessMetrics.GeneralizedEntropyIndex()
-        return metric.get_score(labels, predictions, membership_label, alpha=1)
+        pass

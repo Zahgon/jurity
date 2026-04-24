@@ -14,19 +14,7 @@ from jurity.utils import Constants, get_sorted_clicks
 def recall(actual_results: pd.DataFrame, predicted_results: pd.DataFrame, click_column: str, k: int,
            user_id_column: str = Constants.user_id, item_id_column: str = Constants.item_id):
     # Only consider clicks
-    actual_results = actual_results.astype({click_column: bool})
-    actual_clicks = actual_results[actual_results[click_column]]
-
-    # Sort and get the top predictions
-    predicted_results = predicted_results.set_index([user_id_column, item_id_column])
-    sorted_clicks = get_sorted_clicks(predicted_results, user_id_column, click_column, k)
-
-    # Merge the predictions and actual clicks together
-    merged = actual_clicks.set_index([user_id_column, item_id_column]).join(sorted_clicks, rsuffix='_pr')
-    included = merged[f'{click_column}_pr'].notna()
-    results = included.groupby(user_id_column).mean().values
-
-    return results
+    pass
 
 
 class Recall(_BaseRecommenders):
@@ -133,13 +121,10 @@ class Recall(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        results = recall(actual_results, predicted_results, self.click_column, self.k,
-                         user_id_column=self._user_id_column, item_id_column=self._item_id_column)
-        return self._accumulate_and_return(results, batch_accumulate, return_extended_results)
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        results = np.concatenate(results)
-        return {'recall': np.mean(results), 'support': results.size}
+        pass
 
     def __str__(self):
         return 'Recall@{}'.format(self.k)

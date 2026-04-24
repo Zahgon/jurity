@@ -33,9 +33,4 @@ class AUC:
         -------
         Recall score.
         """
-
-        # Check input
-        check_binary_values(actual)
-        check_likelihood_values(likelihoods)
-
-        return roc_auc_score(actual, likelihoods, sample_weight=sample_weight)
+        pass

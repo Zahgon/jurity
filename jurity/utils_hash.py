@@ -73,23 +73,6 @@ def lru_cache_df(maxsize: Optional[int], typed: bool = False):
 
     def decorating_function(user_function):
         @wraps(user_function)
-        def wrapper(*args, **kwargs):
-            # convert DataFrames in args and kwargs to PandaHash objects
-            args = tuple([to_pandas_hash(a) for a in args])
-            kwargs = {k: to_pandas_hash(v) for k, v in kwargs.items()}
-            return cached_wrapper(*args, **kwargs)
-
-        @lru_cache(maxsize=maxsize, typed=typed)
-        def cached_wrapper(*args, **kwargs):
-            # get DataFrames from PandaHash objects in args and kwargs
-            args = tuple([from_pandas_hash(a) for a in args])
-            kwargs = {k: from_pandas_hash(v) for k, v in kwargs.items()}
-            return user_function(*args, **kwargs)
-
-        # retain lru_cache attributes
-        wrapper.cache_info = cached_wrapper.cache_info
-        wrapper.cache_clear = cached_wrapper.cache_clear
-
-        return wrapper
+        pass
 
     return decorating_function

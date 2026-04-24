@@ -51,33 +51,7 @@ class BinaryDisparateImpact(_BaseBinaryFairness):
         ----------
         Disparate impact between groups.
         """
-
-        # Logic to check input types
-        check_inputs(predictions, memberships, membership_label)
-
-        # List needs to be converted to numpy for indexing
-        memberships = check_and_convert_list_types(memberships)
-        predictions = check_and_convert_list_types(predictions)
-
-        # Identify groups based on membership label
-        group_2_predictions, group_1_predictions, group_2_group, group_1_group = \
-            split_array_based_on_membership_label(predictions, memberships, membership_label)
-
-        if (group_1_predictions == 1).sum() == 0 and (group_2_predictions == 1).sum() == 0:
-            warnings.warn("No positive predictions in the dataset, cannot calculate Disparate Impact.")
-            return np.nan
-
-        # Handle division by zero when no positive cases in the group 2 group
-        if (group_2_predictions == 1).sum() == 0:
-            warnings.warn(
-                "No positive predictions found in the group 2 group. Double-check your model works correctly.")
-            return (group_1_predictions == 1).sum()
-
-        # Calculate percentages of positive predictions stratified by group membership
-        group_1_predictions_pos_ratio = np.sum(group_1_predictions == 1) / len(group_1_group)
-        group_2_predictions_pos_ratio = np.sum(group_2_predictions == 1) / len(group_2_group)
-
-        return group_1_predictions_pos_ratio / group_2_predictions_pos_ratio
+        pass
 
 
 class MultiDisparateImpact(_BaseMultiClassMetric):
@@ -92,5 +66,4 @@ class MultiDisparateImpact(_BaseMultiClassMetric):
                          list_of_classes=list_of_classes)
 
     def _binary_score(self, predictions, is_member, membership_label=1):
-        from jurity.fairness import BinaryFairnessMetrics
-        return BinaryFairnessMetrics().DisparateImpact().get_score(predictions, is_member, membership_label)
+        pass

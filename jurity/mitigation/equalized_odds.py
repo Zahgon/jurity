@@ -142,15 +142,7 @@ class EqualizedOdds(_BaseMitigation):
         fair_likelihoods: np.ndarray
             Fairer likelihoods with closely matching FPR & TPR across groups
         """
-        labels, predictions, likelihoods, is_member = self._check_input_mitigation(labels, predictions, likelihoods,
-                                                                                   is_member)
-
-        if labels is not None:
-            self.fit(labels, predictions, likelihoods, is_member)
-        else:
-            raise ValueError("You need to provide valid labels to use this method.")
-
-        return self.transform(predictions, likelihoods, is_member)
+        pass
 
     def transform(self,
                   predictions: Union[List, np.ndarray, pd.Series],
@@ -181,41 +173,7 @@ class EqualizedOdds(_BaseMitigation):
         fair_likelihoods: np.ndarray
             Fairer likelihoods with closely matching FPR & TPR across groups
         """
-
-        # Check input validity and transform to numpy arrays where neccessary
-        _, predictions, likelihoods, is_member = self._check_input_mitigation(None, predictions, likelihoods,
-                                                                              is_member)
-
-        # Check object as fitted
-        self._check_fitted_mitigation()
-
-        group_0 = is_member == 0
-        group_1 = is_member == 1
-        likelihoods_0 = likelihoods[group_0]
-        likelihoods_1 = likelihoods[group_1]
-        predictions_0 = predictions[group_0]
-        predictions_1 = predictions[group_1]
-
-        # Mitigation for Group 0
-        fair_predictions_0, fair_likelihoods_0 = self._adjust_fairness(predictions_0, likelihoods_0,
-                                                                       self.p2p_prob_0, self.n2p_prob_0)
-
-        # Mitigation for Group 1
-        fair_predictions_1, fair_likelihoods_1 = self._adjust_fairness(predictions_1, likelihoods_1,
-                                                                       self.p2p_prob_1, self.n2p_prob_1)
-
-        # Keep predictions and likelihoods in the same order as the input
-        fair_predictions = predictions.copy()
-        fair_likelihoods = likelihoods.copy()
-
-        # Use subsetting to have output in identical order as input
-        fair_predictions[group_0] = fair_predictions_0
-        fair_predictions[group_1] = fair_predictions_1
-        fair_likelihoods[group_0] = fair_likelihoods_0
-        fair_likelihoods[group_1] = fair_likelihoods_1
-
-        # Return fair predictions and likelihoods
-        return fair_predictions, fair_likelihoods
+        pass
 
     def _get_variables(self, labels, likelihoods, predictions, group):
         """
@@ -356,34 +314,7 @@ class EqualizedOdds(_BaseMitigation):
         the goal is to match ROC curves to a maximally overlapping convex hull
         of the two ROC curves (conditional on from which group the ROC curve is calculated).
         """
-
-        # Make sure predictions/likelihoods are np.ndarray so that subsetting works
-        error_msg = "Input type not allowed, use numpy array, Pandas Series, or lists."
-        predictions = check_or_convert_numpy_array(predictions, error_msg)
-        likelihoods = check_or_convert_numpy_array(likelihoods, error_msg)
-
-        fair_predictions = predictions.copy()
-        fair_likelihoods = likelihoods.copy()
-
-        # Subset positive/negative predictions
-        pos_indices = np.where(predictions == 1)[0]
-        neg_indices = np.where(predictions == 0)[0]
-
-        # Shuffle these indices randomly
-        np.random.seed(self.seed)
-        np.random.shuffle(pos_indices)
-        np.random.shuffle(neg_indices)
-
-        # Based on the flipping probability, subset indices to flip the likelihoods
-        p2n_flip_indices = pos_indices[: int(len(pos_indices) * (1 - p2p_prob))]
-        fair_likelihoods[p2n_flip_indices] = 1 - fair_likelihoods[p2n_flip_indices]
-        fair_predictions[p2n_flip_indices] = 1 - fair_predictions[p2n_flip_indices]
-
-        n2p_flip_indices = neg_indices[: int(len(neg_indices) * n2p_prob)]
-        fair_likelihoods[n2p_flip_indices] = 1 - fair_likelihoods[n2p_flip_indices]
-        fair_predictions[n2p_flip_indices] = 1 - fair_predictions[n2p_flip_indices]
-
-        return fair_predictions, fair_likelihoods
+        pass
 
     @staticmethod
     def _get_label_wise_rates(labels, predictions):
@@ -404,9 +335,7 @@ class EqualizedOdds(_BaseMitigation):
         Checks whether the bias mitigation instance was fitted or not.
         We assume the mixing rates are initialized all at 0 so if not fitted yet, all of them will be zero.
         """
-        mixing_rates = [self.p2p_prob_0, self.n2p_prob_0, self.p2p_prob_1, self.n2p_prob_1]
-
-        check_false(all(mixing_rates) == 0, NotFittedError("Mitigation instance needs to be fitted first."))
+        pass
 
     @staticmethod
     def _check_input_mitigation(labels, predictions, likelihoods, is_member):

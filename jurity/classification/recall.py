@@ -38,9 +38,4 @@ class Recall:
         -------
         Recall score.
         """
-
-        # Check input
-        check_binary_values(actual)
-        check_binary_values(predicted)
-
-        return recall_score(actual, predicted, pos_label=1, average="binary", sample_weight=sample_weight)
+        pass

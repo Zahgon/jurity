@@ -125,31 +125,14 @@ class AUC(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        actual_results = actual_results.set_index([self._user_id_column, self._item_id_column])
-        predicted_results = predicted_results.set_index([self._user_id_column, self._item_id_column])
-        if self.k is not None:
-            sorted_clicks = get_sorted_clicks(predicted_results, self._user_id_column, self.click_column, self.k)
-        else:
-            sorted_clicks = predicted_results
-
-        matches = actual_results.join(sorted_clicks, how='inner', rsuffix='_r')
-        clicks = matches[self.click_column].values
-        predictions = matches[self.click_column + '_r'].values
-        results = np.vstack((clicks, predictions)).T
-
-        return self._accumulate_and_return(results, batch_accumulate, return_extended_results)
+        pass
 
     @staticmethod
     def _get_results(results: List[np.ndarray]) -> float:
-        results = np.concatenate(results)
-        if len(set(results[:, 0])) > 1:
-            return roc_auc_score(results[:, 0], results[:, 1])
-        else:
-            return np.nan
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        auc = self._get_results(results)
-        return {'auc': auc, 'support': len(np.concatenate(results))}
+        pass
 
     def __str__(self):
         if self.k is not None:

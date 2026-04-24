@@ -185,85 +185,28 @@ class CTR(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        n_items = len(actual_results[self._item_id_column].unique())
-
-        actual_results = actual_results.set_index([self._user_id_column, self._item_id_column])
-        predicted_results = predicted_results.set_index([self._user_id_column, self._item_id_column])
-
-        if self.k is not None:
-            sorted_clicks = get_sorted_clicks(predicted_results, self._user_id_column, self.click_column, self.k)
-        else:
-            sorted_clicks = predicted_results
-
-        if self.estimation == 'matching':
-            return self._get_matching_ctr(actual_results, sorted_clicks, batch_accumulate, return_extended_results)
-        elif self.estimation == 'ips':
-            return self._get_ips(actual_results, sorted_clicks, n_items, batch_accumulate, return_extended_results)
-        elif self.estimation == 'dr':
-            return self._get_doubly_robust_estimate(actual_results, sorted_clicks, n_items, batch_accumulate,
-                                                    return_extended_results)
-        else:
-            raise NotImplementedError('Estimation method not implemented. Must be one of matching, ips, dr.')
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        results = np.concatenate(results)
-        return {'ctr': np.mean(results), 'support': results.size}
+        pass
 
     def _get_matching_ctr(self, actual_results, sorted_clicks, batch_accumulate, return_extended_results):
-        matches = self._get_matches(actual_results, sorted_clicks)
-        clicks = matches[self.value_column].values
-
-        return self._accumulate_and_return(clicks, batch_accumulate, return_extended_results)
+        pass
 
     def _get_ips(self, actual_results, sorted_clicks, n_items, batch_accumulate, return_extended_results):
-        matches, actual_results = self._get_match_probabilities(actual_results, sorted_clicks, n_items)
-
-        # calculate reward / propensity for the matches
-        matches[Constants.inverse_propensity] = matches[self.value_column] / matches[self.propensity_column]
-
-        # final calculation requires the full n of the data set
-        # merge with sorted_clicks and impute with 0 to include the non-matches
-        sorted_clicks = sorted_clicks.merge(matches[[Constants.inverse_propensity]],
-                                            how='left', left_index=True, right_index=True)
-        sorted_clicks[Constants.inverse_propensity].fillna(0, inplace=True)
-
-        ips = sorted_clicks[Constants.inverse_propensity].values
-
-        return self._accumulate_and_return(ips, batch_accumulate, return_extended_results)
+        pass
 
     def _get_doubly_robust_estimate(self, actual_results, sorted_clicks, n_items, batch_accumulate,
                                     return_extended_results):
-        matches, actual_results = self._get_match_probabilities(actual_results, sorted_clicks, n_items)
-
-        # calculate (actual - predicted) / propensity for the matches
-        matches[Constants.ips_correction] = (matches[self.value_column] - matches[self.value_column+'_r']) \
-                                           / matches[self.propensity_column]
-
-        # merge with sorted_clicks and impute correction with 0 to include the non-matches for DR calculation
-        sorted_clicks = sorted_clicks.merge(matches[[Constants.ips_correction]],
-                                            how='left', left_index=True, right_index=True)
-        sorted_clicks[Constants.ips_correction].fillna(0, inplace=True)
-
-        # DR = predicted + propensity correction
-        sorted_clicks[Constants.estimate] = sorted_clicks[self.value_column] + sorted_clicks[Constants.ips_correction]
-
-        dr = sorted_clicks[Constants.estimate].values
-
-        return self._accumulate_and_return(dr, batch_accumulate, return_extended_results)
+        pass
 
     def _get_match_probabilities(self, actual_results, sorted_clicks, n_items):
 
-        if self.propensity_column not in actual_results.columns:
-
-            actual_results[self.propensity_column] = 1/n_items
-
-        matches = self._get_matches(actual_results, sorted_clicks)
-
-        return matches, actual_results
+        pass
 
     @staticmethod
     def _get_matches(actual_results, sorted_clicks):
-        return actual_results.join(sorted_clicks, how='inner', rsuffix='_r')
+        pass
 
     def __str__(self):
 

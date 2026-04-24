@@ -33,9 +33,4 @@ class Accuracy:
         -------
         Accuracy score.
         """
-
-        # Check input
-        check_binary_values(actual)
-        check_binary_values(predicted)
-
-        return accuracy_score(actual, predicted, normalize=True, sample_weight=sample_weight)
+        pass

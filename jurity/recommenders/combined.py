@@ -105,35 +105,7 @@ class CombinedMetrics(_BaseRecommenders):
             The combined dictionary of results from all metrics. The return type is determined by the
             ``batch_accumulate`` and ``return_extended_results`` parameters. See the examples above.
         """
-        batch_vals = dict()
-        acc_vals = dict()
-
-        for metric in self.metrics:
-            if isinstance(metric, InterListDiversity) and batch_accumulate:
-                # Inter-List Diversity requires to know all unique user pairs, thus batch accumulation of the data
-                # required for calculating this metric does not fit in this situation.
-                raise ValueError("Batch_accumulate can not be set as True when Inter-List Diversity is used in "
-                                 "combined metrics.")
-
-        for metric in self.metrics:
-            return_val = metric.get_score(actual_results, predicted_results, batch_accumulate,
-                                          return_extended_results)
-            if return_val is not None:
-                if batch_accumulate:
-                    batch_val, acc_val = return_val
-                    batch_vals[str(metric)] = batch_val
-                    acc_vals[str(metric)] = acc_val
-                else:
-                    acc_vals[str(metric)] = return_val
-
-        if batch_accumulate:
-            return batch_vals, acc_vals
-
-        return acc_vals
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        return_vals = dict()
-        for metric in self.metrics:
-            return_vals[str(metric)] = metric._get_extended_results(results)
-
-        return return_vals
+        pass

@@ -39,9 +39,4 @@ class F1:
         -------
         Recall score.
         """
-
-        # Check input
-        check_binary_values(actual)
-        check_binary_values(predicted)
-
-        return f1_score(actual, predicted, pos_label=1, average="binary", sample_weight=sample_weight)
+        pass

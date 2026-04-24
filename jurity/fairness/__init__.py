@@ -83,52 +83,7 @@ class BinaryFairnessMetrics(NamedTuple):
         ----------
         Pandas data frame with all implemented binary fairness metrics.
         """
-
-        # if memberships is given as likelihoods WITHOUT any surrogates, then revise it to deterministic case
-        is_memberships_1d = is_one_dimensional(memberships)
-        if not is_memberships_1d and surrogates is None and bootstrap_results is None:
-            # Subtle point: membership_labels need to be an array when membership is 2d
-            # if the user didn't specify, which defaults to 1, convert 1 -> [1] automatically
-            # BUT do not overwrite membership_labels, we are still in "deterministic" mode via argmax
-            # In deterministic mode, we need a single primitive label like 1
-            memberships = get_argmax_memberships(memberships, [1] if membership_labels == 1 else membership_labels)
-            # We now converted 2d likelihoods memberships into deterministic 1d membership, set flag to true
-            is_memberships_1d = True
-
-        # Probabilistic version
-        if not is_memberships_1d or bootstrap_results is not None:
-            if membership_labels == 1:
-                membership_labels = [1]
-
-            if bootstrap_results is None:
-                bootstrap_results = get_bootstrap_results(predictions, memberships, surrogates,
-                                                          membership_labels, labels)
-
-        # Output df
-        df = pd.DataFrame(columns=["Metric", "Value", "Ideal Value", "Lower Bound", "Upper Bound"])
-
-        fairness_funcs = inspect.getmembers(BinaryFairnessMetrics, predicate=inspect.isclass)[:-1]
-        for fairness_func in fairness_funcs:
-
-            # Get metric
-            name = fairness_func[0]
-            class_ = getattr(BinaryFairnessMetrics, name)  # grab a class which is a property of BinaryFairnessMetrics
-            metric = class_()  # dynamically instantiate such class
-
-            # Get score
-            score = BinaryFairnessMetrics._get_score_logic(metric, name,
-                                                           labels, predictions, memberships, surrogates,
-                                                           membership_labels, bootstrap_results)
-
-            # Add score
-            df = pd.concat([df,
-                            pd.DataFrame([[metric.name, score, metric.ideal_value,
-                                           metric.lower_bound, metric.upper_bound]], columns=df.columns)],
-                           axis=0, ignore_index=True)
-
-        df = df.set_index("Metric")
-
-        return df
+        pass
 
     @staticmethod
     def _get_score_logic(metric, name,
@@ -137,26 +92,7 @@ class BinaryFairnessMetrics(NamedTuple):
                          membership_labels, bootstrap_results):
 
         # Standard deterministic calculation
-        if bootstrap_results is None:
-            if name in ["DisparateImpact", "StatisticalParity"]:
-                score = metric.get_score(predictions, memberships, membership_labels)
-            elif name in ["GeneralizedEntropyIndex", "TheilIndex"]:
-                score = metric.get_score(labels, predictions)
-            else:
-                score = metric.get_score(labels, predictions, memberships, membership_labels)
-        else:
-            if name == "StatisticalParity":
-                score = metric.get_score(predictions, memberships, surrogates, membership_labels, bootstrap_results)
-            elif name in ["AverageOdds", "EqualOpportunity", "FNRDifference", "PredictiveEquality"]:
-                score = metric.get_score(labels, predictions, memberships, surrogates,
-                                         membership_labels, bootstrap_results)
-            else:
-                score = None
-
-        # pretty score
-        score = np.nan if score is None else np.round(score, 3)
-
-        return score
+        pass
 
 
 class MultiClassFairnessMetrics(NamedTuple):
@@ -187,44 +123,4 @@ class MultiClassFairnessMetrics(NamedTuple):
         ----------
         Pandas data frame with all implemented multi-class fairness metrics.
         """
-
-        fairness_funcs = inspect.getmembers(MultiClassFairnessMetrics, predicate=inspect.isclass)[:-1]
-
-        df = pd.DataFrame()
-        one_hot_predictions = None
-        for idx, fairness_func in enumerate(fairness_funcs):
-
-            name = fairness_func[0]
-
-            # Grab a class which is a property of MulticlassFairnessMetrics
-            multi_class = getattr(MultiClassFairnessMetrics, name)
-
-            # Dynamically instantiate such class
-            multi_instance = multi_class(list_of_classes=list_of_classes)
-
-            if idx == 0:
-                df = pd.DataFrame(columns=["Metric"] + list_of_classes + ["Ideal Value", "Lower Bound", "Upper Bound"])
-                one_hot_predictions = multi_instance._one_hot_encode_classes(predictions)
-
-            if name in ["DisparateImpact", "StatisticalParity"]:
-                scores = []
-                # Get score for each one-hot encoded class
-                for class_ in list_of_classes:
-                    score = multi_instance._binary_score(one_hot_predictions[class_], is_member)
-                    scores.append(score)
-                scores = [np.round(score, 3) for score in scores]
-            else:
-                scores = [None for _ in range(len(list_of_classes))]
-
-            append_dict = {"Metric": multi_instance.name}
-            for position, class_ in enumerate(list_of_classes):
-                append_dict[class_] = scores[position]
-
-            append_dict["Lower Bound"] = multi_instance.lower_bound
-            append_dict["Ideal Value"] = multi_instance.ideal_value
-            append_dict["Upper Bound"] = multi_instance.upper_bound
-
-            df = pd.concat([df, pd.DataFrame([append_dict])], ignore_index=True)
-
-        df = df.set_index("Metric")
-        return df
+        pass

@@ -62,44 +62,4 @@ class GeneralizedEntropyIndex(_BaseBinaryFairness):
              A Unified Approach to Quantifying Algorithmic Unfairness: Measuring Individual and Group Unfairness via
              Inequality Indices, ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 2018.
         """
-
-        # This metric requires labels and predictions but not memberships
-        # Don't call check_inputs() and do it here manually
-
-        # Check input types
-        check_input_type(labels)
-        check_input_type(predictions)
-
-        # Check input shapes
-        check_input_1d(labels)
-        check_input_1d(predictions)
-
-        # Check input content
-        check_binary(labels)
-        check_binary(predictions)
-
-        # Check the actual contents of the arrays
-        check_elementwise_input_type(labels)
-        check_elementwise_input_type(predictions)
-
-        # Check that our arrays are all the same length
-        check_true(len(labels) == len(predictions),
-                   AssertionError("Shapes of inputs do not match. You supplied labels :"
-                                  f"{len(labels)} and predictions: {len(predictions)}"))
-
-        # Convert
-        y_pred = check_and_convert_list_types(predictions)
-        y_true = check_and_convert_list_types(labels)
-
-        y_pred = (y_pred == membership_label).astype(np.float64)
-        y_true = (y_true == membership_label).astype(np.float64)
-
-        b = 1 + y_pred - y_true
-
-        if alpha == 1:
-            # moving the b inside the log allows for 0 values
-            return float(np.mean(np.log((b / np.mean(b)) ** b) / np.mean(b)))
-        elif alpha == 0:
-            return -np.mean(np.log(b / np.mean(b)))
-        else:
-            return np.mean((b / np.mean(b)) ** alpha - 1) / (alpha * (alpha - 1))
+        pass

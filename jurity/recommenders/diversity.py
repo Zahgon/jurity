@@ -72,63 +72,7 @@ def interlist_diversity(predicted_results: pd.DataFrame, click_column: str, k: i
     -------
     Inter-list diversity metric, number of unique users as the support to get the metric
     """
-
-    # Sample users
-    if user_sample_size is not None:
-        results_over_runs = []
-        supports_over_runs = []
-
-        # Create a different seed for each run
-        rng = np.random.default_rng(seed)
-        seeds = rng.integers(0, num_runs*10, num_runs)
-
-        for i in range(num_runs):
-
-            df = sample_users(predicted_results, user_id_column, user_sample_size, seed=seeds[i])
-
-            res, support = interlist_diversity(df, click_column, k, user_id_column=user_id_column,
-                                               item_id_column=item_id_column, user_sample_size=None,
-                                               metric=metric, n_jobs=n_jobs, working_memory=working_memory)
-            results_over_runs.append(res)
-            supports_over_runs.append(support)
-
-        inter_list_diversity = np.mean(results_over_runs)
-        support = int(np.mean(supports_over_runs))
-
-        return inter_list_diversity, support
-
-    df = predicted_results
-
-    # Sort by user and score, and take the top k scores.
-    df = get_sorted_clicks(df, user_id_column, click_column, k)
-
-    # Given user/item id column names, create sparse matrix as the new representation of user-item interactions.
-    sparse_matrix = tocsr(df, user_id_column, item_id_column)
-
-    # Get pairwise cosine distances
-    chunked_sum_cosine_distances = map(sum, pairwise_distances_chunked(sparse_matrix, reduce_func=reduce_func,
-                                                                       metric=metric, n_jobs=n_jobs,
-                                                                       working_memory=working_memory))
-
-    # Sum of all cosine distances of unique pairs
-    sum_cosine_distances = sum(list(chunked_sum_cosine_distances)) / 2.0
-
-    # Get number of pairs
-    num_pairs = np.sum(range(sparse_matrix.shape[0]))
-
-    # Calculate metric
-    if num_pairs == 0:
-        inter_list_diversity = np.nan
-        warnings.warn('Inter-List Diversity will be nan when there is only one single user.')
-    else:
-        inter_list_diversity = sum_cosine_distances / num_pairs
-        if np.abs(inter_list_diversity) <= 1e-06:
-            inter_list_diversity = 0.0
-
-    # Calculate support, set it to be the number of users
-    support = len(df[user_id_column].unique())
-
-    return inter_list_diversity, support
+    pass
 
 
 def reduce_func(D_chunk, start):
@@ -139,7 +83,7 @@ def reduce_func(D_chunk, start):
     length D_chunk.shape[0]; or a tuple of such objects. Returning None is useful for in-place operations,
     rather than reductions.
     """
-    return np.sum(D_chunk, axis=1)
+    pass
 
 
 class InterListDiversity:
@@ -244,42 +188,11 @@ class InterListDiversity:
         metric: Union[float, dict]
             The averaged result(s). The return type is determined by ``return_extended_results`` parameters.
         """
-
-        if batch_accumulate:
-            raise ValueError("Batch_accumulate can not be set as True for Inter-List Diversity.")
-
-        results, support = interlist_diversity(predicted_results, self.click_column, self.k,
-                                               user_id_column=self.user_id_column,
-                                               item_id_column=self.item_id_column,
-                                               user_sample_size=self.user_sample_size, seed=self.seed,
-                                               metric=self.metric, n_jobs=self.n_jobs, num_runs=self.num_runs,
-                                               working_memory=self.working_memory
-                                               )
-
-        if return_extended_results:
-            return {'inter-list diversity': results, 'support': support}
-        else:
-            return results
+        pass
 
     def _validate_arguments(self):
         """Validate arguments for Inter-List Diversity"""
-
-        check_true(isinstance(self.num_runs, int), ValueError("num_runs should be an integer."))
-        if self.user_sample_size:
-            check_true(isinstance(self.user_sample_size, int) or isinstance(self.user_sample_size, float),
-                       ValueError("user_sample_size should be an integer or a float number."))
-            check_true(self.num_runs >= 1, ValueError("num_runs should be no less than 1."))
-            check_true(isinstance(self.num_runs, int), ValueError("num_runs should be an integer."))
-        check_true(isinstance(self.click_column, str), ValueError("click_column should be a string."))
-        if self.k:
-            check_true(isinstance(self.k, int), ValueError("k should be an integer."))
-        if isinstance(self.user_sample_size, int):
-            check_true(self.user_sample_size >= 1, ValueError("user_sample_size should be no less than 1."))
-        elif isinstance(self.user_sample_size, float):
-            check_true(self.user_sample_size > 0.0, ValueError("user_sample_size should be greater than 0.0."))
-        check_true(isinstance(self.n_jobs, int), ValueError("n_jobs should be an integer."))
-        if self.working_memory:
-            check_true(isinstance(self.working_memory, int), ValueError("working_memory should be an integer."))
+        pass
 
     def __str__(self):
         return 'Inter-List Diversity@{}'.format(self.k)
@@ -345,62 +258,7 @@ def intralist_diversity(predicted_results: pd.DataFrame, item_features: pd.DataF
     -------
     Intra-list diversity metric, number of unique users as the support to get the metric
     """
-
-    # Sample users
-    if user_sample_size is not None:
-        results_over_runs = []
-        supports_over_runs = []
-
-        # Create a different seed for each run
-        rng = np.random.default_rng(seed)
-        seeds = rng.integers(0, num_runs * 10, num_runs)
-
-        for i in range(num_runs):
-            df = sample_users(predicted_results, user_id_column, user_sample_size, seed=seeds[i])
-
-            res  = intralist_diversity(df, item_features, click_column, k, user_id_column=user_id_column,
-                                               item_id_column=item_id_column, user_sample_size=None,
-                                               metric=metric, n_jobs=n_jobs)
-            results_over_runs.extend(res)
-
-        return np.array(results_over_runs)
-
-    if k == 1:
-        warnings.warn('Intra-List Diversity will be nan when only one item is provided in item lists.')
-
-    df = predicted_results
-
-    # Sort by user and score, and take the top k scores.
-    df = get_sorted_clicks(df, user_id_column, click_column, k)
-
-    # mapping user_ids and item_ids to indices
-    unique_user_ids = list(df[user_id_column].unique())
-    user_id_map = dict(zip(unique_user_ids, range(len(unique_user_ids))))
-
-    item_features = item_features.reset_index(drop=True)
-    item_id_map = {v: k for k, v in item_features[item_id_column].to_dict().items()}
-
-    df['item_index'] = df[item_id_column].map(item_id_map).values
-    df['user_index'] = df[user_id_column].map(user_id_map).values
-
-    # cross join on user_id to get all 2-item combinations of items in lists
-    df_merged = df.merge(df, on=user_id_column)
-
-    # remove item pairs with the same items
-    df_merged = df_merged[df_merged['item_index_x'] < df_merged['item_index_y']][
-        [user_id_column, 'item_index_x', 'item_index_y']]
-
-    ## recompute pairwise distances for all combinations of items in the features dataframe
-    item_feature_minus = item_features.set_index(item_id_column)
-    cosine_distance = pairwise_distances(item_feature_minus, metric=metric)
-
-    # fetch distance for every pair in every item pair
-    df_merged['cosine_distance'] = cosine_distance[df_merged['item_index_x'], df_merged['item_index_y']]
-    results = df_merged[[user_id_column, 'cosine_distance']].groupby(user_id_column).mean()
-
-    intra_list_diversity = results.values.flatten()
-
-    return intra_list_diversity
+    pass
 
 
 class IntraListDiversity(_BaseRecommenders):
@@ -502,48 +360,14 @@ class IntraListDiversity(_BaseRecommenders):
         metric: Union[float, dict]
             The averaged result(s). The return type is determined by ``return_extended_results`` parameters.
         """
-
-        results = intralist_diversity(predicted_results, self.item_features, self.click_column, self.k,
-                                      user_id_column=self._user_id_column,
-                                      item_id_column=self._item_id_column,
-                                      user_sample_size=self.user_sample_size, seed=self.seed,
-                                      metric=self.metric, num_runs=self.num_runs, n_jobs=self.n_jobs,
-                                      )
-
-        return self._accumulate_and_return(results, batch_accumulate, return_extended_results)
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        intralist_diversity = self._get_results(results)
-        return {'intra-list diversity': intralist_diversity, 'support': len(np.concatenate(results))/self.num_runs}
+        pass
 
     def _validate_arguments(self):
         """Validate arguments for Intra-List Diversity"""
-
-        if len(self.item_features) > 0:
-            check_true(isinstance(self.item_features, pd.DataFrame),
-                       ValueError("item_features should be a valid dataframe."))
-            check_true((self._item_id_column in self.item_features.columns),
-                       ValueError("item features matrix should have an item id column."))
-        else:
-            ValueError("please provide item_features in the input.")
-
-        check_true(isinstance(self.num_runs, int), ValueError("num_runs should be an integer."))
-        check_true(isinstance(self.n_jobs, int), ValueError("n_jobs should be an integer."))
-
-        if self.user_sample_size:
-            check_true(isinstance(self.user_sample_size, int) or isinstance(self.user_sample_size, float),
-                       ValueError("user_sample_size should be an integer or a float number."))
-            check_true(self.num_runs >= 1, ValueError("num_runs should be no less than 1."))
-            check_true(isinstance(self.num_runs, int), ValueError("num_runs should be an integer."))
-
-        check_true(isinstance(self.click_column, str), ValueError("click_column should be a string."))
-
-        if self.k:
-            check_true(isinstance(self.k, int), ValueError("k should be an integer."))
-        if isinstance(self.user_sample_size, int):
-            check_true(self.user_sample_size >= 1, ValueError("user_sample_size should be no less than 1."))
-        elif isinstance(self.user_sample_size, float):
-            check_true(self.user_sample_size > 0.0, ValueError("user_sample_size should be greater than 0.0."))
+        pass
 
     def __str__(self):
         return 'Intra-List Diversity@{}'.format(self.k)

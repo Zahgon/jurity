@@ -113,44 +113,10 @@ class MAP(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        # Only consider clicks
-        actual_results = actual_results.astype({self.click_column: bool})
-        actual_clicks = actual_results[actual_results[self.click_column]]
-
-        # Get the users to get_score on, which are the users who have both clicks and predictions
-        users = np.intersect1d(actual_clicks[self._user_id_column].unique(),
-                               predicted_results[self._user_id_column].unique())
-
-        # Sort and get the top predictions
-        predicted_results = predicted_results.set_index([self._user_id_column, self._item_id_column])
-        sorted_clicks = get_sorted_clicks(predicted_results, self._user_id_column, self.click_column, self.k)
-
-        # Merge the predictions and actual clicks together
-        merged = sorted_clicks.join(actual_clicks.set_index([self._user_id_column, self._item_id_column]),
-                                    rsuffix='_ac')
-        merged = merged.fillna(False)
-        merged = merged[merged.index.isin(users, level=0)]  # Only look at users who have both clicks and predictions
-
-        # Calculate Precision@n for all n in [1, k]. If the item at rank n is not relevant for a user,
-        # replace the precision value with 0. The sum of these values per user make up the numerator of MAP@k
-        merged_group = merged.groupby(self._user_id_column)[f'{self.click_column}_ac']
-        sums = (merged_group.cumsum() / (merged_group.cumcount() + 1)) * merged[f'{self.click_column}_ac']
-        precision_at_ks = sums.groupby(self._user_id_column).sum().values
-
-        # Get the number of clicks per user
-        clicks_per_user = \
-            actual_clicks[actual_clicks[self._user_id_column].isin(users)].groupby(self._user_id_column).count()[
-                self.click_column]
-
-        # Divide by the maximum possible number of relevant items to get the mean. The maximum possible number of
-        # relevant items is the minimum of k and the number of actual clicks.
-        results = precision_at_ks / np.minimum(self.k, clicks_per_user)
-
-        return self._accumulate_and_return(results, batch_accumulate, return_extended_results)
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        results = np.concatenate(results)
-        return {'map': np.mean(results), 'support': results.size}
+        pass
 
     def __str__(self):
         return 'MAP@{}'.format(self.k)

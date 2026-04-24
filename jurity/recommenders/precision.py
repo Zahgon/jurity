@@ -14,27 +14,7 @@ from jurity.utils import Constants, get_sorted_clicks
 def precision(actual_results: pd.DataFrame, predicted_results: pd.DataFrame, click_column: str, k: int,
               user_id_column: str = Constants.user_id, item_id_column: str = Constants.item_id):
     # Only consider clicks
-    actual_results = actual_results.astype({click_column: bool})
-    actual_clicks = actual_results[actual_results[click_column]]
-
-    # Get the users to get_score on, which are the users who have both clicks and predictions
-    users = np.intersect1d(actual_clicks[user_id_column].unique(),
-                           predicted_results[user_id_column].unique())
-
-    # Sort and get the top predictions
-    predicted_results = predicted_results.set_index([user_id_column, item_id_column])
-    sorted_clicks = get_sorted_clicks(predicted_results, user_id_column, click_column, k)
-
-    # Merge the predictions and actual clicks together
-    merged = sorted_clicks.join(actual_clicks.set_index([user_id_column, item_id_column]), rsuffix='_ac')
-    merged = merged.fillna(False)
-    merged = merged[merged.index.isin(users, level=0)]  # Only look at users who have both clicks and predictions
-
-    # Get the precision results
-    merged_group = merged.groupby(user_id_column)[f'{click_column}_ac']
-    results = merged_group.mean().values
-
-    return results
+    pass
 
 
 class Precision(_BaseRecommenders):
@@ -141,13 +121,10 @@ class Precision(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        results = precision(actual_results, predicted_results, self.click_column, self.k,
-                            user_id_column=self._user_id_column, item_id_column=self._item_id_column)
-        return self._accumulate_and_return(results, batch_accumulate, return_extended_results)
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        results = np.concatenate(results)
-        return {'precision': np.mean(results), 'support': results.size}
+        pass
 
     def __str__(self):
         return 'Precision@{}'.format(self.k)

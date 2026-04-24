@@ -268,9 +268,7 @@ class BiasCalculator:
         self.verbose(verbose)
 
     def verbose(self, value=None):
-        if value is not None:
-            self._verbose = value
-        return self._verbose
+        pass
 
     def Y(self, value=None):
         """
@@ -334,24 +332,7 @@ class BiasCalculator:
         Arguments:
             value: a 2D list of lists containing strings, form[["str1"],["str2","str3",...]]
         """
-        r_form = "Surrogate labels list must be of form [[omitted category],[race_1, race_2,...]]"
-        input_form = f"Input was of form {value}"
-        if value:
-            if not isinstance(value, list):
-                raise ValueError(f"{r_form}\n{input_form}")
-            elif not len(value) == 2:
-                raise ValueError(f"{r_form}\n{input_form}")
-            elif not len(value[0]) == 1:
-                raise ValueError("There can only be one omitted category")
-            else:
-                if len(value[1]) != self._x.shape[1]:
-                    raise ValueError(
-                        "Surrogate labels does not match dimension of X. Update X first, or check dimensions of input labels.")
-                else:
-                    self._compare_label = value[0][0]
-                    self._non_compare_labels = value[1]
-                    self.all_class_labels(calculate=True)
-        return [[self._compare_label], self._non_compare_labels]
+        pass
 
     def all_class_labels(self, calculate=False):
         """
@@ -399,24 +380,7 @@ class BiasCalculator:
         """
         When change are made, check the dimensions of X, Y, and W to make sure they still match.
         """
-        if not self.Y().shape[0] == self.X().shape[0]:
-            raise ValueError(
-                "Dimensions of X and Y do not match. Dimensions of X:- {0}, Dimensions of Y: {1}".format(self._x.shape,
-                                                                                                         self._y.shape))
-        elif not self.Y().shape[0] == self.W().shape[0]:
-            raise ValueError("Length of W does not match X and Y")
-        elif not self.Y().shape[1] == len(self.test_labels()):
-            raise ValueError("Y and test_names have different dimensions. Y:{0} labels: {1}.".format(self.Y().shape[1],
-                                                                                                     len(self.test_labels())))
-        elif not self._prediction_matrix.shape == (self.X().shape[1] + 1, self.X().shape[1]):
-            # If we are checking the dimensions, the problem could be that tht prediction matrix hasn't been constructed yet
-            self.prediction_matrix(construct=True)
-            if not self._prediction_matrix.shape == (self.X().shape[1] + 1, self.X().shape[1]):
-                raise ValueError(
-                    "Prediction matrix should be square with dim [1 + number of cols in X,n cols in Y]. X dim: {0}. Prediction matrix has dimensions: {1}" \
-                        .format(self.X().shape, self.prediction_matrix().shape))
-        else:
-            return True
+        pass
 
     def calc_one_bag(self, in_X: np.ndarray,
                      in_Y: np.ndarray,

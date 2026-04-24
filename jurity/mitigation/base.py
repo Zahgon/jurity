@@ -32,8 +32,8 @@ class _BaseMitigation:
 
     @property
     def name(self):
-        return self._name
+        pass
 
     @property
     def description(self):
-        return self._description
+        pass

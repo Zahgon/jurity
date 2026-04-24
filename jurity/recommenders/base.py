@@ -105,27 +105,11 @@ class _BaseRecommenders(abc.ABC):
 
     @staticmethod
     def _get_results(results: List[np.ndarray]) -> float:
-        return np.mean(np.concatenate(results))
+        pass
 
     @abc.abstractmethod
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
         pass
 
     def _accumulate_and_return(self, results: np.ndarray, accumulate: bool, return_extended_results: bool):
-        if results.size == 0:
-            cur_result = None
-        else:
-            if return_extended_results:
-                cur_result = self._get_extended_results([results])
-            else:
-                cur_result = self._get_results([results])
-        if accumulate:
-            if results.size != 0:
-                self._results.append(results)
-            if return_extended_results:
-                acc_result = self._get_extended_results(self._results)
-            else:
-                acc_result = self._get_results(self._results)
-            return cur_result, acc_result
-
-        return cur_result
+        pass

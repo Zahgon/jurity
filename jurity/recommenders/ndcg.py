@@ -118,23 +118,10 @@ class NDCG(_BaseRecommenders):
             The averaged result(s). The return type is determined by the ``batch_accumulate`` and
             ``return_extended_results`` parameters. See the examples above.
         """
-        actual_results = actual_results.set_index([self._user_id_column, self._item_id_column])
-        predicted_results = predicted_results.set_index([self._user_id_column, self._item_id_column])
-        actual_clicks = actual_results[actual_results[self.click_column].astype(bool)]
-        idcgs = actual_clicks.groupby(self._user_id_column).count()[self.click_column].apply(idcg)
-        sorted_clicks = get_sorted_clicks(predicted_results, self._user_id_column, self.click_column, self.k)
-        sorted_clicks['rank'] = sorted_clicks.groupby(self._user_id_column).cumcount() + 1
-        reindexed = sorted_clicks.reindex(actual_clicks.index)
-        # dcgs = (1. / np.log2(reindexed['rank'] + 1)).groupby(self._user_id_column).sum()
-        dcgs = reindexed.groupby(self._user_id_column)['rank'].apply(
-            lambda ranks: np.nansum(1 / np.log2(1 + np.array(ranks))))
-
-        ndcgs = (dcgs / idcgs).values
-        return self._accumulate_and_return(ndcgs, batch_accumulate, return_extended_results)
+        pass
 
     def _get_extended_results(self, results: List[np.ndarray]) -> dict:
-        results = np.concatenate(results)
-        return {'ndcg': np.mean(results), 'support': results.size}
+        pass
 
     def __str__(self):
         return 'NDCG@{}'.format(self.k)

@@ -54,28 +54,4 @@ class FORDifference(_BaseBinaryFairness):
         ----------
         False Omission Rate difference between groups.
         """
-        # Logic to check input types.
-        check_inputs(predictions=predictions, memberships=memberships, membership_labels=membership_label,
-                     must_have_labels=True, labels=labels)
-
-        # List needs to be converted to np for indexing
-        is_member = check_and_convert_list_types(memberships)
-        predictions = check_and_convert_list_types(predictions)
-        labels = check_and_convert_list_types(labels)
-
-        # Identify the group 2 and group 1 group based on membership label
-        group_2_truth, group_1_truth, group_2_group_idx, group_1_group_idx = \
-            split_array_based_on_membership_label(labels, is_member, membership_label)
-
-        # Make sure ground truth is varied for both groups
-        if (group_2_truth == 1).sum() == 0 or (group_1_truth == 1).sum() == 0:
-            warnings.warn("Encountered homogeneous unary ground truth either in group 2/group 1 group. \
-                           FOR difference cannot be calculated.")
-            return np.nan
-
-        # Calculate FOR of both groups
-        for_group_1 = performance_measures(labels, predictions, group_1_group_idx, group_membership=True)["FOR"]
-        for_group_2 = performance_measures(labels, predictions, group_2_group_idx, group_membership=True)["FOR"]
-
-        # Return FOR difference
-        return for_group_1 - for_group_2
+        pass
